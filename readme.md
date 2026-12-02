@@ -5,6 +5,7 @@ A clean, responsive, and lightweight client-side gallery web application designe
 - **No backend or server required** — runs 100% on pure HTML, CSS, and JavaScript.
 - **Bulk uploads supported** — drag and drop or multi-select dozens of photos at once.
 - **Albums & Covers** — create albums with custom titles and select custom album cover photos.
+- **Album Management** — rename or delete albums from their album cards; deleting an album moves its photographs to Uncategorized.
 - **Tags with Custom Color Picker** — categorize photos with colored badges, including custom hex color choices.
 - **CSV / Excel Database** — reads and fetches metadata from `metadata.csv` (compatible with Microsoft Excel and Google Sheets).
 - **Dedicated Media Folder** — all media assets reside in the `storage/` directory.
@@ -98,6 +99,7 @@ Because GitHub Pages is a static host without a server-side filesystem write API
 ## 🛠️ Features
 
 - **Album View**: Displays album cards with cover photos, album titles, photo count badges, and tag previews.
+- **Album Management**: Rename albums or delete them from the album view. Deleting an album preserves its photographs by moving them to Uncategorized.
 - **Photos View**: Filter by album, search by keywords, filter by one or more colored tag pills, and sort by date or title.
 - **Fullscreen Lightbox**: Full-resolution image viewer with keyboard navigation (`←`, `→`, `Esc`), metadata display, and 1-click **Set as Album Cover**.
 - **Color-Coded Tags**: Each tag can have an individual color chosen with the interactive color picker; text contrast is automatically calculated for optimal readability.

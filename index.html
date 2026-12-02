@@ -265,6 +265,33 @@
     </div>
   </div>
 
+  <!-- ===================== Modal: Edit Album ===================== -->
+  <div class="modal-backdrop" id="editAlbumModal">
+    <div class="modal-dialog" role="dialog" aria-labelledby="editAlbumHeading">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">Albums</span>
+          <h3 id="editAlbumHeading">Edit album</h3>
+        </div>
+        <button class="modal-close-btn" data-close-modal="editAlbumModal" aria-label="Close">
+          <svg class="icon"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <form id="editAlbumForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="editAlbumTitle">Album title</label>
+            <input type="text" id="editAlbumTitle" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="editAlbumModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ===================== Modal: CSV Database ===================== -->
   <div class="modal-backdrop" id="csvManagerModal">
     <div class="modal-dialog modal-lg" role="dialog" aria-labelledby="csvHeading">
@@ -338,6 +365,7 @@
         <ol class="guide-steps">
           <li><span><strong>Images</strong> are kept in the <code>storage/</code> folder of this repository.</span></li>
           <li><span><strong>metadata.csv</strong> is the database. It records each image's filename, title, album, cover flag, tags and tag colours.</span></li>
+          <li><span><strong>To add, rename or delete albums,</strong> use the album cards, then open Database and download the updated <code>metadata.csv</code>. Deleting an album moves its photographs to Uncategorized.</span></li>
           <li><span><strong>To add images,</strong> use Upload, then open Database to download the updated <code>metadata.csv</code> and the new images. Put the images in <code>storage/</code>.</span></li>
           <li><span><strong>Commit and push</strong> your changes:</span>
             <div class="code-block">git add .

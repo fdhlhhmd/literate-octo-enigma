@@ -21,6 +21,7 @@
     stagedUploadFiles: [],    // Array of { file: File, previewUrl: string, title: string }
     stagedTags: [],           // Array of { name: string, color: string }
     newlyAddedFiles: [],      // Files added in this session needing to be saved to storage/
+    editingAlbumName: null,   // Album currently being renamed
   };
 
   const DEFAULT_TAG_COLORS = [
@@ -427,6 +428,10 @@
             <span class="album-index">${String(i + 1).padStart(2, '0')}</span>
             <h3 class="album-title">${escapeHTML(album.title)}</h3>
             <div class="album-tags-summary">${tagsBadges}</div>
+            <div class="album-actions">
+              <button type="button" class="btn btn-outline btn-sm btn-edit-album" data-album="${escapeHTML(album.title)}" aria-label="Edit ${escapeHTML(album.title)}">Edit</button>
+              <button type="button" class="btn btn-outline btn-sm btn-delete-album" data-album="${escapeHTML(album.title)}" aria-label="Delete ${escapeHTML(album.title)}">${icon('trash', 'icon-sm')} Delete</button>
+            </div>
           </div>
         </article>
       `;
@@ -437,8 +442,26 @@
     // Attach card clicks
     container.querySelectorAll('.album-card').forEach(card => {
       card.addEventListener('click', (e) => {
+        if (e.target.closest('.album-actions')) return;
         const albumName = card.getAttribute('data-album');
         openAlbumPhotos(albumName);
+      });
+    });
+
+    container.querySelectorAll('.btn-edit-album').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.editingAlbumName = btn.getAttribute('data-album');
+        document.getElementById('editAlbumTitle').value = state.editingAlbumName;
+        openModal('editAlbumModal');
+        document.getElementById('editAlbumTitle').focus();
+      });
+    });
+
+    container.querySelectorAll('.btn-delete-album').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteAlbum(btn.getAttribute('data-album'));
       });
     });
 
@@ -568,6 +591,54 @@
     const albumSelect = document.getElementById('albumFilterSelect');
     if (albumSelect) albumSelect.value = albumName;
     switchView('photos');
+  }
+
+  function renameAlbum(oldName, newName) {
+    const normalizedName = newName.trim();
+    if (!normalizedName) {
+      showToast('Album title cannot be empty.', 'error');
+      return false;
+    }
+
+    const existingAlbum = getAlbumsSummary().some(album =>
+      album.title !== oldName && album.title.toLowerCase() === normalizedName.toLowerCase()
+    );
+    if (existingAlbum) {
+      showToast('An album with that title already exists.', 'error');
+      return false;
+    }
+
+    state.photos.forEach(photo => {
+      if (photo.album === oldName) photo.album = normalizedName;
+    });
+    renderAll();
+    showToast(`Renamed "${oldName}" to "${normalizedName}". Export metadata.csv to save the change.`, 'success');
+    return true;
+  }
+
+  function deleteAlbum(albumName) {
+    if (albumName === 'Uncategorized') {
+      showToast('The Uncategorized album cannot be deleted.', 'error');
+      return;
+    }
+
+    const albumPhotos = state.photos.filter(photo => photo.album === albumName);
+    if (albumPhotos.length === 0) return;
+    if (!confirm(`Delete the "${albumName}" album? Its photographs will be moved to "Uncategorized".`)) return;
+
+    const uncategorizedPhotos = state.photos.filter(photo => photo.album === 'Uncategorized');
+    const preservedCover = uncategorizedPhotos.find(photo => photo.isCover)
+      || albumPhotos.find(photo => photo.isCover)
+      || uncategorizedPhotos[0]
+      || albumPhotos[0];
+
+    state.photos.forEach(photo => {
+      if (photo.album === albumName) photo.album = 'Uncategorized';
+      if (photo.album === 'Uncategorized') photo.isCover = photo === preservedCover;
+    });
+
+    renderAll();
+    showToast(`Deleted "${albumName}". Its photographs are now in Uncategorized. Export metadata.csv to save the change.`, 'success');
   }
 
   function switchView(viewName) {
@@ -1182,6 +1253,17 @@
         }, 150);
 
         titleInput.value = '';
+      });
+    }
+
+    const editAlbumForm = document.getElementById('editAlbumForm');
+    if (editAlbumForm) {
+      editAlbumForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (renameAlbum(state.editingAlbumName, document.getElementById('editAlbumTitle').value)) {
+          closeModal('editAlbumModal');
+          state.editingAlbumName = null;
+        }
       });
     }
 

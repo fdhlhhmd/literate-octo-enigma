@@ -655,6 +655,10 @@ button.tag-badge:hover { color: var(--text); border-color: color-mix(in srgb, va
 
 .album-tags-summary { display: flex; gap: 0.35rem; flex-wrap: wrap; }
 
+.album-actions { display: flex; gap: 0.5rem; margin-top: 0.2rem; }
+.album-actions .btn { letter-spacing: 0.08em; }
+.btn-delete-album { color: var(--danger); }
+
 /* Create album tile */
 .create-album-card {
   aspect-ratio: 4 / 5;
